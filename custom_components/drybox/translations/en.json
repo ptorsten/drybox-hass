@@ -1,0 +1,74 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "description": "Enter the address of the device on your network. A web password is only needed if one has been set on the unit.",
+        "data": {
+          "host": "Host",
+          "password": "Web password (optional)"
+        },
+        "data_description": {
+          "host": "IP address or hostname of the device, for example 192.168.1.50.",
+          "password": "The password of the device's web interface. Leave empty if none is set."
+        }
+      },
+      "reauth_confirm": {
+        "title": "Re-authenticate Drybox",
+        "description": "The device at {host} rejected the stored web password. Enter the current one.",
+        "data": {
+          "password": "Web password"
+        },
+        "data_description": {
+          "password": "The password of the device's web interface."
+        }
+      }
+    },
+    "error": {
+      "cannot_connect": "Failed to connect to the device.",
+      "invalid_auth": "The web password was rejected."
+    },
+    "abort": {
+      "already_configured": "This device is already configured.",
+      "reauth_successful": "Re-authentication was successful."
+    }
+  },
+  "entity": {
+    "binary_sensor": {
+      "cloud_connected": {
+        "name": "Cloud connected"
+      },
+      "rs485_connected": {
+        "name": "RS485 connected"
+      }
+    },
+    "select": {
+      "dehumidifier_mode": {
+        "name": "Dehumidifier mode",
+        "state": {
+          "auto": "Auto",
+          "off": "Off",
+          "on": "On"
+        }
+      },
+      "fan_mode": {
+        "name": "Fan mode",
+        "state": {
+          "auto": "Auto",
+          "off": "Off",
+          "on": "On"
+        }
+      }
+    },
+    "sensor": {
+      "device_time": {
+        "name": "Device clock"
+      },
+      "onboard_humidity": {
+        "name": "Onboard sensor {index} humidity"
+      },
+      "onboard_temperature": {
+        "name": "Onboard sensor {index} temperature"
+      }
+    }
+  }
+}

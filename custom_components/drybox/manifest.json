@@ -1,0 +1,13 @@
+{
+  "domain": "drybox",
+  "name": "Drybox Dehumidifier",
+  "categories": ["climate.air_purifiers_humidifiers"],
+  "codeowners": ["@ptorsten"],
+  "config_flow": true,
+  "documentation": "https://github.com/ptorsten/drybox-hass",
+  "integration_type": "device",
+  "iot_class": "local_polling",
+  "issue_tracker": "https://github.com/ptorsten/drybox-hass/issues",
+  "requirements": [],
+  "version": "0.1.0"
+}
