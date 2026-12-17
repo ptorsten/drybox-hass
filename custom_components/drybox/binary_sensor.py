@@ -44,6 +44,14 @@ BINARY_SENSORS: tuple[DryboxBinarySensorDescription, ...] = (
         entity_category=EntityCategory.DIAGNOSTIC,
         value_fn=lambda data: data.get("rs485_connected"),
     ),
+    DryboxBinarySensorDescription(
+        key="filter_change_needed",
+        translation_key="filter_change_needed",
+        device_class=BinarySensorDeviceClass.PROBLEM,
+        value_fn=lambda data: (
+            None if (value := data.setting("s10")) is None else value == 1
+        ),
+    ),
 )
 
 

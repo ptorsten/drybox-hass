@@ -4,10 +4,8 @@ The local HTTP API this integration talks to, as developed and tested against a 
 dehumidifier unit (`DH Rev5873`, AmroxController **1.1.5873**).
 Base URL: `http://<panel-ip>/` or `http://amrox-hmi.local/`. Plain HTTP, no TLS.
 
-> Confidence: the endpoints, methods, control codes and JSON field names below are
-> **tested** against a live unit. The physical meaning of the raw `s0..s10` settings
-> values is **not** labelled by the device and must be confirmed by changing values on a
-> live unit and correlating.
+> The endpoints, methods, control codes and JSON field names below are **tested**
+> against a live unit.
 
 ## Authentication
 
@@ -59,10 +57,23 @@ Live example: `{"ss": "66% +08C", "led1":"L2","led2":"L0","led3":"L3","WS":4,"WA
 
 Live example: `{"s0":2,"s1":0,"s2":0,"s3":0,"s4":0,"s5":50,"s6":0,"s7":0,"s8":0,"s9":3,"s10":0,"s11":"261217 21:34:49","F":0,"H":3 }`
 
-- `s0..s10` — raw integer **settings/config** (setpoints, hysteresis, counters…).
-  **The device does not label these**; map by changing values on a live unit.
-- `s11` — a string field; on the live DH unit it holds the **device clock**
-  `"YYMMDD HH:MM:SS"` (writable via `/cs?s11=`).
+- `s0..s10` — integer settings, labelled on the device's `/set` page:
+
+| Field | Home Assistant entity | Range | Meaning |
+|---|---|---|---|
+| `s5` | Humidity setpoint (number) | 0–100 % | Target relative humidity (device accepts 0..127). |
+| `s0` | Humidity hysteresis (number) | 0–3 % | Dehumidification starts above setpoint + hysteresis and stops below setpoint − hysteresis. |
+| `s4` | Dehumidification start delay (number) | 0, 12, 24, 36, 48 h | Delay before dehumidification starts once humidity is above the setpoint. |
+| `s9` | Room volume setting (number) | 1–5 | Volume setting used by the fan table. |
+| `s1` | Energy save (switch) | 0/1 | Half heater power when humidity is close to the setpoint. |
+| `s3` | Mould index compensation (switch) | 0/1 | Adjusts the humidity comparison value by temperature. |
+| `s6` | Night mode (switch) | 0/1 | At night, run the fan according to the table. |
+| `s7` | Radon mode (switch) | 0/1 | Fan always follows the table; the low-temperature cutoff is ignored. |
+| `s8` | Fan low-temperature cutoff (switch) | 0/1 | Fan stops below 2 °C and runs 15 min every 4 hours. |
+| `s10` | Filter change needed (binary sensor) | 0/1 | The filter needs replacing. |
+| `s11` | Device clock (sensor) | `YYMMDD hh:mm:ss` | Device date and time. |
+| `s2` | — | — | Not used by the device. |
+
 - `F` — fan mode, `H` — dehumidifier mode. `0`=AUTO seen; note `H`=3 observed live while the
   `/status` row shows "AUTO ON", so the raw enum carries an auto sub-state — treat the
   `/status` class (below) as the source of truth for on/off.
@@ -105,7 +116,8 @@ Single generic write endpoint, `GET /cs?g=<code>&v=<value>`:
 | `U` | -2 | (transfer control; unconfirmed) |
 
 Other `/cs` forms:
-- `GET /cs?s11=<urlencoded>` — set the `s11` string field.
+- `GET /cs?sN=<value>` — write setting `s0..s11` (URL-encode the `s11` clock string).
+  Returns `OK`, or an error text if the value is rejected.
 - `GET /cs?pass=<pw>&ssid=<ssid>` — set Wi-Fi credentials and connect. Returns `OK`,
   `Timeout`, or an error string. (The panel logs these in cleartext — see security note.)
 
@@ -136,15 +148,8 @@ rest:
         value_template: "{{ ['auto','off','on'][value_json.F] }}"
       - name: "Amrox Dehumidifier Mode"
         value_template: "{{ ['auto','off','on'][value_json.H] }}"
-      # label s0..s10 once correlated on a live unit:
-      - name: "Amrox Sensor 0"
-        value_template: "{{ value_json.s0 }}"
-
-command_line:
-  - switch:
-      name: "Amrox Dehumidifier"
-      command_on:  "curl -s 'http://amrox-hmi.local/cs?g=H&v=2'"
-      command_off: "curl -s 'http://amrox-hmi.local/cs?g=H&v=1'"
+      - name: "Amrox RH Setpoint"
+        value_template: "{{ value_json.s5 }}"
 ```
 
 A proper integration should: establish a session via `POST /chkpass`, reuse the cookie,

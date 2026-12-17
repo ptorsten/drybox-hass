@@ -7,7 +7,7 @@ import logging
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import CONF_HOST, CONF_PASSWORD
 from homeassistant.core import HomeAssistant
-from homeassistant.exceptions import ConfigEntryAuthFailed
+from homeassistant.exceptions import ConfigEntryAuthFailed, HomeAssistantError
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 
@@ -38,6 +38,14 @@ class DryboxCoordinator(DataUpdateCoordinator[DryboxData]):
             entry.data[CONF_HOST],
             entry.data.get(CONF_PASSWORD),
         )
+
+    async def async_write_setting(self, name: str, value: int) -> None:
+        """Write one device setting and refresh the snapshot."""
+        try:
+            await self.client.async_set_setting(name, value)
+        except DryboxApiError as err:
+            raise HomeAssistantError(f"Failed to set {name} to {value}: {err}") from err
+        await self.async_request_refresh()
 
     async def _async_update_data(self) -> DryboxData:
         """Fetch a fresh snapshot from the device."""

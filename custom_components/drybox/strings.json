@@ -37,8 +37,25 @@
       "cloud_connected": {
         "name": "Cloud connected"
       },
+      "filter_change_needed": {
+        "name": "Filter change needed"
+      },
       "rs485_connected": {
         "name": "RS485 connected"
+      }
+    },
+    "number": {
+      "rh_hysteresis": {
+        "name": "Humidity hysteresis"
+      },
+      "rh_setpoint": {
+        "name": "Humidity setpoint"
+      },
+      "start_delay": {
+        "name": "Dehumidification start delay"
+      },
+      "volume": {
+        "name": "Room volume setting"
       }
     },
     "select": {
@@ -68,6 +85,23 @@
       },
       "onboard_temperature": {
         "name": "Onboard sensor {index} temperature"
+      }
+    },
+    "switch": {
+      "energy_save": {
+        "name": "Energy save"
+      },
+      "fan_low_temp_cutoff": {
+        "name": "Fan low-temperature cutoff"
+      },
+      "mould_index": {
+        "name": "Mould index compensation"
+      },
+      "night_mode": {
+        "name": "Night mode"
+      },
+      "radon_mode": {
+        "name": "Radon mode"
       }
     }
   }

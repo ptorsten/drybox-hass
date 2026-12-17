@@ -12,8 +12,11 @@ exposes humidity, temperature, onboard sensors, connectivity, and fan/dehumidifi
 
 - **Sensors:** humidity (%), temperature (°C), per-onboard-sensor temp + humidity,
   Wi-Fi signal (dBm), device clock.
-- **Binary sensors:** Cloud connected, RS485 connected.
+- **Binary sensors:** Cloud connected, RS485 connected, Filter change needed.
 - **Controls:** Dehumidifier mode and Fan mode selects (Auto / Off / On).
+- **Settings:** humidity setpoint, hysteresis, start delay and room volume (numbers);
+  energy save, mould index compensation, night mode, radon mode and fan
+  low-temperature cutoff (switches); filter change needed (binary sensor).
 - **Local polling** every 30 s over plain HTTP. Config flow (UI) — no YAML.
 - One HA device, keyed by the unit's MAC.
 
@@ -50,8 +53,24 @@ Assistant prompts for the new one (re-authentication).
 | Wi-Fi signal | `/status` | `rssi_dbm` |
 | Dehumidifier / Fan mode | `/status` (read) + `/cs?g=H\|F&v=` (write) | mode |
 
-The raw `s0..s10` settings from `/gs` are intentionally **not** exposed as entities yet —
-their physical meaning is not labelled by the device. See `docs/` for mapping progress.
+### Device settings
+
+The `/gs` settings are read every poll and written with `/cs?<field>=<value>`:
+
+| Field | HA entity | Range | Meaning |
+|---|---|---|---|
+| `s5` | Humidity setpoint (number) | 0–100 % | Target relative humidity (device accepts 0..127). |
+| `s0` | Humidity hysteresis (number) | 0–3 % | Dehumidification starts above setpoint + hysteresis and stops below setpoint − hysteresis. |
+| `s4` | Dehumidification start delay (number) | 0, 12, 24, 36, 48 h | Delay before dehumidification starts once humidity is above the setpoint. |
+| `s9` | Room volume setting (number) | 1–5 | Volume setting used by the fan table. |
+| `s1` | Energy save (switch) | 0/1 | Half heater power when humidity is close to the setpoint. |
+| `s3` | Mould index compensation (switch) | 0/1 | Adjusts the humidity comparison value by temperature. |
+| `s6` | Night mode (switch) | 0/1 | At night, run the fan according to the table. |
+| `s7` | Radon mode (switch) | 0/1 | Fan always follows the table; the low-temperature cutoff is ignored. |
+| `s8` | Fan low-temperature cutoff (switch) | 0/1 | Fan stops below 2 °C and runs 15 min every 4 hours. |
+| `s10` | Filter change needed (binary sensor) | 0/1 | The filter needs replacing. |
+| `s11` | Device clock (sensor) | `YYMMDD hh:mm:ss` | Device date and time. |
+| `s2` | — | — | Not used by the device. |
 
 ## Protocol & security notes
 

@@ -2,7 +2,7 @@
 
 Developed and tested against DH Rev5873 (AmroxController 1.1.5873).
 Endpoints (all GET): /d (JSON display), /gs (JSON settings), /status (HTML readout),
-and /cs (plain-text control writes). See docs/HTTP_API.md.
+and /cs (plain-text control and settings writes). See docs/HTTP_API.md.
 """
 
 from __future__ import annotations
@@ -154,6 +154,11 @@ class DryboxData:
         """Return the device MAC address as reported by /status."""
         return self.raw.get("mac")
 
+    def setting(self, name: str) -> int | None:
+        """Return one raw integer setting from /gs (e.g. "s5"), if reported."""
+        value = self.raw.get("settings", {}).get(name)
+        return value if isinstance(value, int) else None
+
     def get(self, key: str, default: Any = None) -> Any:
         """Return one field of the snapshot."""
         return self.raw.get(key, default)
@@ -264,6 +269,12 @@ class DryboxClient:
         # /status is the richest source and wins over the rounded /d values.
         merged.update(parse_status_html(await self._get_text("/status")))
         return DryboxData(raw=merged)
+
+    async def async_set_setting(self, name: str, value: int) -> None:
+        """Write one /gs setting (e.g. "s5"); the device answers OK or a reason."""
+        reply = (await self._get_text(f"/cs?{name}={value}")).strip()
+        if reply != "OK":
+            raise DryboxApiError(f"Device rejected {name}={value}: {reply[:80]}")
 
     async def async_set_mode(self, group: str, mode: str) -> None:
         """Write a mode. group is 'F' (fan) or 'H' (dehumidifier); mode auto/off/on."""
