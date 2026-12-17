@@ -17,6 +17,7 @@ exposes humidity, temperature, onboard sensors, connectivity, and fan/dehumidifi
 - **Settings:** humidity setpoint, hysteresis, start delay and room volume (numbers);
   energy save, mould index compensation, night mode, radon mode and fan
   low-temperature cutoff (switches); filter change needed (binary sensor).
+- **Button:** Reset filter, to press after replacing the filter.
 - **Local polling** every 30 s over plain HTTP. Config flow (UI) — no YAML.
 - One HA device, keyed by the unit's MAC.
 

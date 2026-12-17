@@ -276,6 +276,10 @@ class DryboxClient:
         if reply != "OK":
             raise DryboxApiError(f"Device rejected {name}={value}: {reply[:80]}")
 
+    async def async_reset_filter(self) -> None:
+        """Tell the device the filter was changed (resets its filter counter)."""
+        await self._get_text("/cs?g=B&v=2")
+
     async def async_set_mode(self, group: str, mode: str) -> None:
         """Write a mode. group is 'F' (fan) or 'H' (dehumidifier); mode auto/off/on."""
         await self._get_text(f"/cs?g={group}&v={MODE_TO_VALUE[mode]}")

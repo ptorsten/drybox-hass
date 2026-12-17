@@ -16,6 +16,7 @@ SCAN_INTERVAL = timedelta(seconds=30)
 
 PLATFORMS: list[Platform] = [
     Platform.BINARY_SENSOR,
+    Platform.BUTTON,
     Platform.NUMBER,
     Platform.SELECT,
     Platform.SENSOR,

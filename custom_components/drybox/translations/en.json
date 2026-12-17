@@ -44,6 +44,11 @@
         "name": "RS485 connected"
       }
     },
+    "button": {
+      "filter_reset": {
+        "name": "Reset filter"
+      }
+    },
     "number": {
       "rh_hysteresis": {
         "name": "Humidity hysteresis"
